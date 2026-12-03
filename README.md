@@ -2,7 +2,9 @@
 
 [English](README.en.md)
 
-把多个 Mac 应用的原生窗口放进同一组标签。点标题切换应用，把窗口拉高一次，组里其他窗口也会跟着变高。适合同时开着 Claude、ChatGPT、Codex，或任何几个经常来回切换的普通窗口。
+TabDeck 是一款 macOS 菜单栏工具，可以给不同应用中已经打开的窗口加上一条共用标签栏。每个标签对应一个具体窗口。点击标签，对应窗口就会来到前台，并使用这一组的位置和大小。
+
+例如，你可以把 Claude、ChatGPT 和一个 Chrome 窗口编成一组，让另一个 Chrome 窗口继续单独使用。各个应用保留自己的原生界面和登录状态，无需配置 API Key。
 
 ![TabDeck 原生标签栏演示，在 ChatGPT、Claude 和 Grok Bot 三个示例标签间切换](docs/tab-strip.gif)
 
@@ -10,13 +12,13 @@
 
 ## 安装
 
-1. 在本仓库的 **Releases** 中下载 **TabDeck-Mac.zip**。发布包适用于 **Apple 芯片 Mac，macOS 14 或更新版本**。
+1. 从[最新版本](https://github.com/chordC-zh/TabDeck/releases/latest)下载 **TabDeck-Mac.zip**。发布包适用于 **Apple 芯片 Mac，macOS 14 或更新版本**。
 2. 解压，将 **TabDeck.app** 拖入「应用程序」，再打开。此版本使用本地签名，尚未经过 Apple 公证。如果系统首次拦截，确认下载来源后，可到「系统设置 → 隐私与安全性」选择「仍要打开」。[Apple 的操作说明](https://support.apple.com/zh-cn/102445)
 3. 在「系统设置 → 隐私与安全性 → 辅助功能」中允许 TabDeck。它需要这项权限读取窗口列表、切换焦点和调整窗口大小。首次使用会弹出窗口选择器。
 
 ## 第一次编组
 
-先打开想放在一起的应用。点菜单栏的 TabDeck 图标，选择「选择窗口，新建标签组…」，勾选至少两个窗口。随后可以直接在标签栏操作。
+先在当前桌面打开想编组的普通窗口。点菜单栏的 TabDeck 图标，选择「选择窗口，新建标签组…」，勾选至少两个窗口。随后可以直接在标签栏操作。
 
 | 想做什么 | 怎么操作 |
 | --- | --- |
@@ -32,7 +34,7 @@
 
 ## 工作方式
 
-TabDeck 使用 Swift、AppKit 和 SwiftUI，通过 macOS 辅助功能管理现有窗口。各个应用继续使用自己的界面和登录状态，TabDeck 无需 AI 账号或 API Key。窗口组保存在本次运行的内存中。跨桌面定位使用 macOS 的私有窗口接口，系统更新可能影响兼容性。
+TabDeck 使用 Swift、AppKit 和 SwiftUI，通过 macOS 辅助功能管理现有窗口。锁屏后再解锁，正在运行的 TabDeck 会保留已有分组。窗口组只在本次运行期间有效。处理窗口所属桌面时，TabDeck 还会用到 macOS 的私有窗口接口，系统更新可能影响兼容性。
 
 ## 从源码构建
 
