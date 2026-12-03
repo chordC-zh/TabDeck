@@ -9,8 +9,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / ".build"
-VERSION = "1.0.9"
-BUILD = "10"
+VERSION = "1.0.10"
+BUILD = "11"
 
 
 def main():

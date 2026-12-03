@@ -1,6 +1,8 @@
 import AppKit
 import ApplicationServices
 
+enum WindowLiveness { case alive, unavailable, gone }
+
 /// A real OS window plus the identity needed for AX and Spaces calls.
 @MainActor
 final class ManagedWindow {
@@ -79,7 +81,7 @@ protocol WindowEngine: AnyObject {
     func setMinimized(_ minimized: Bool, for window: ManagedWindow) -> Bool
     func raise(_ window: ManagedWindow)
     func activate(_ window: ManagedWindow)
-    func isAlive(_ window: ManagedWindow) -> Bool
+    func liveness(of window: ManagedWindow) -> WindowLiveness
     func refreshTitle(_ window: ManagedWindow) -> String
 
     func spaceID(of window: ManagedWindow) -> UInt64?

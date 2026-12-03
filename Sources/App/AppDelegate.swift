@@ -176,7 +176,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let response = withExtendedLifetime(selection) { alert.runModal() }
         guard response == .alertFirstButtonReturn else { return }
         let selected = zip(windows, checks).filter { $0.1.state == .on }.map { $0.0 }
-            .filter { engine.isAlive($0) && controller.group(containing: $0.id) == nil && engine.minimized($0) == false }
+            .filter { engine.liveness(of: $0) == .alive && controller.group(containing: $0.id) == nil && engine.minimized($0) == false }
         guard selected.count >= minimum else { inform("窗口已关闭或状态已改变，请重新选择。"); return }
         if let group {
             guard controller.groups.contains(where: { $0 === group }), !group.isMinimized else { return }

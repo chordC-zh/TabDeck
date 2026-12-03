@@ -132,10 +132,18 @@ final class AXWindowEngine: WindowEngine {
         if needsActivation { app.activate(options: []) }
     }
 
-    func isAlive(_ window: ManagedWindow) -> Bool {
-        guard NSRunningApplication(processIdentifier: window.pid) != nil else { return false }
+    func liveness(of window: ManagedWindow) -> WindowLiveness {
         var resolved = CGWindowID(0)
-        return _AXUIElementGetWindow(window.element, &resolved) == .success && resolved == window.id
+        if _AXUIElementGetWindow(window.element, &resolved) == .success, resolved != 0 {
+            return resolved == window.id ? .alive : .gone
+        }
+        // A locked session, Space transition or busy app can make AX temporarily
+        // unreadable. Only a confirmed dead process or a reused ID proves loss.
+        if kill(window.pid, 0) == -1 && errno == ESRCH { return .gone }
+        if let owner = WindowServerSnapshot.window(id: window.id)?.pid, owner != window.pid {
+            return .gone
+        }
+        return .unavailable
     }
 
     func refreshTitle(_ window: ManagedWindow) -> String {

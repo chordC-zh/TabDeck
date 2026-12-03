@@ -2,12 +2,26 @@ import AppKit
 
 extension TabGroupController {
     func observeSpaceChanges() {
+        for name in [NSWorkspace.screensDidWakeNotification, NSWorkspace.sessionDidBecomeActiveNotification] {
+            NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(sessionReturned),
+                                                               name: name, object: nil)
+        }
+        DistributedNotificationCenter.default().addObserver(self, selector: #selector(sessionReturned),
+            name: Notification.Name("com.apple.screenIsUnlocked"), object: nil)
         NSWorkspace.shared.notificationCenter.addObserver(
             self,
             selector: #selector(activeSpaceChanged),
             name: NSWorkspace.activeSpaceDidChangeNotification,
             object: nil
         )
+    }
+
+    @objc func sessionReturned() {
+        syncPanelZOrderWithFrontmostGroupSoon()
+        // Focus may settle after the wake/unlock notification.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            self?.syncPanelZOrderWithFrontmostGroup()
+        }
     }
 
     func observeApplicationChanges() {
@@ -45,7 +59,7 @@ extension TabGroupController {
 
     func pruneDeadWindows() {
         for group in groups {
-            for window in group.windows where !engine.isAlive(window) {
+            for window in group.windows where engine.liveness(of: window) == .gone {
                 remove(window.id, from: group, keepWindowObserved: false)
             }
         }
